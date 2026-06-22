@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モアの部屋 | 塩対応系イケメン猫・モアの公式サイト</title>
+<meta name="description" content="塩対応系イケメン猫・モアの公式サイト。猫スカウターなど猫アプリが揃っています。">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --panel: #0f1020;
+    --accent: #00ffe0;
+    --accent2: #ff3366;
+    --accent3: #ffe600;
+    --text: #e0f0ff;
+    --dim: #4a5a7a;
+    --border: #1a2a4a;
+    --glow: 0 0 20px #00ffe044;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ── ヘッダー ── */
+  header {
+    width: 100%;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0d0d1a;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .site-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-shadow: var(--glow);
+  }
+  .site-logo span { color: var(--accent2); }
+  .header-tiktok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    color: var(--dim);
+    transition: all 0.2s;
+  }
+  .header-tiktok:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── メインコンテナ ── */
+  main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ── セクション共通 ── */
+  section { padding: 40px 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+  .section-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    color: var(--dim);
+    letter-spacing: 0.3em;
+    margin-bottom: 16px;
+  }
+
+  /* ── ① ヒーロー ── */
+  .hero {
+    padding: 48px 0 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-cat {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--panel);
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    box-shadow: var(--glow);
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-cat img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: none; /* 写真追加後にdisplay:blockに変更 */
+  }
+  .hero-cat .placeholder { font-size: 3rem; }
+  .hero-catchcopy {
+    font-size: 0.75rem;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+  .hero-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .hero-desc {
+    font-size: 0.85rem;
+    color: #6a7a9a;
+  }
+
+  /* ── ② アプリ一覧 ── */
+  .app-list { display: flex; flex-direction: column; gap: 12px; }
+  .app-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .app-card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .app-card.coming { opacity: 0.4; cursor: default; }
+  .app-card.coming:hover { border-color: var(--border); box-shadow: none; }
+  .app-icon {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    background: #0d1530;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+  .app-info { flex: 1; min-width: 0; }
+  .app-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .app-desc { font-size: 0.75rem; color: var(--dim); }
+  .app-badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    padding: 3px 8px;
+    border-radius: 100px;
+    flex-shrink: 0;
+  }
+  .app-badge.live { background: #00ffe015; border: 1px solid var(--accent); color: var(--accent); }
+  .app-badge.soon { background: #1a2040; border: 1px solid var(--border); color: var(--dim); }
+
+  /* ── ③ モア紹介 ── */
+  .moa-profile {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .moa-photo {
+    width: 100%;
+    height: 180px;
+    background: #0d1530;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .moa-photo img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: none; /* 写真追加後にdisplay:blockに変更 */
+  }
+  .moa-photo-placeholder { font-size: 4rem; }
+  .moa-photo-label {
+    position: absolute;
+    bottom: 8px; right: 12px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+  }
+  .moa-details { padding: 20px; }
+  .moa-details h3 {
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .moa-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .moa-stat {
+    background: #0d1530;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .moa-stat-label { font-size: 0.65rem; color: var(--dim); letter-spacing: 0.1em; margin-bottom: 2px; }
+  .moa-stat-value { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+  .moa-comment {
+    font-size: 0.8rem;
+    color: #6a7a9a;
+    line-height: 1.7;
+    padding: 12px;
+    background: #0d1530;
+    border-radius: 8px;
+    border-left: 2px solid var(--accent);
+  }
+
+  /* ── ④ おすすめグッズ ── */
+  .goods-list { display: flex; flex-direction: column; gap: 10px; }
+  .goods-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .goods-card:hover { border-color: var(--accent2); }
+  .goods-icon {
+    width: 44px; height: 44px;
+    background: #0d1530;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .goods-info { flex: 1; }
+  .goods-name { font-size: 0.85rem; font-weight: 700; margin-bottom: 2px; }
+  .goods-note { font-size: 0.7rem; color: var(--dim); }
+  .goods-btn {
+    padding: 7px 14px;
+    background: var(--accent2);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+  .goods-btn:hover { opacity: 0.85; }
+  .goods-note-block {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    color: var(--dim);
+    text-align: center;
+  }
+
+  /* ── ⑤ TikTok ── */
+  .tiktok-block {
+    text-align: center;
+  }
+  .tiktok-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 32px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    margin-top: 16px;
+  }
+  .tiktok-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tiktok-desc { font-size: 0.8rem; color: var(--dim); margin-top: 10px; }
+
+  /* ── フッター ── */
+  footer {
+    text-align: center;
+    padding: 24px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="site-logo">MOA<span>'</span>S ROOM</div>
+  <a class="header-tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener">
+    🎵 TikTok
+  </a>
+</header>
+
+<main>
+
+  <!-- ① ヒーロー -->
+  <section class="hero">
+    <div class="hero-cat">
+      <img src="moa.jpg" alt="モア" style="display:block;">
+      <span class="placeholder" style="display:none;">🐱</span>
+    </div>
+    <div class="hero-catchcopy">塩対応系イケメン猫</div>
+    <div class="hero-name">MOA</div>
+    <div class="hero-desc">気まぐれだけど、かわいい。それがモア。</div>
+  </section>
+
+  <!-- ② アプリ一覧 -->
+  <section>
+    <div class="section-label">CAT APPS</div>
+    <div class="app-list">
+
+      <a class="app-card" href="https://kaleidoscopic-tapioca-6a5b75.netlify.app/" target="_blank" rel="noopener">
+        <div class="app-icon">⚡</div>
+        <div class="app-info">
+          <div class="app-name">猫戦闘力スカウター</div>
+          <div class="app-desc">あなたの猫の戦闘力を測定します</div>
+        </div>
+        <span class="app-badge live">LIVE</span>
+      </a>
+
+      <div class="app-card coming">
+        <div class="app-icon">💰</div>
+        <div class="app-info">
+          <div class="app-name">猫の推定年収</div>
+          <div class="app-desc">もし猫が働いたらいくら稼ぐ？</div>
+        </div>
+        <span class="app-badge soon">SOON</span>
+      </div>
+
+      <div class="app-card coming">
+        <div class="app-icon">🗣️</div>
+        <div class="app-info">
+          <div class="app-name">猫語翻訳機</div>
+          <div class="app-desc">ニャーが何を意味するか解析します</div>
+        </div>
+        <span class="app-badge soon">SOON</span>
+      </div>
+
+      <div class="app-card coming">
+        <div class="app-icon">🌡️</div>
+        <div class="app-info">
+          <div class="app-name">塩対応カウンター</div>
+          <div class="app-desc">今日何回塩対応されたか記録します</div>
+        </div>
+        <span class="app-badge soon">SOON</span>
+      </div>
+
+      <div class="app-card coming">
+        <div class="app-icon">📋</div>
+        <div class="app-info">
+          <div class="app-name">猫の取扱説明書</div>
+          <div class="app-desc">あなたの猫の扱い方を生成します</div>
+        </div>
+        <span class="app-badge soon">SOON</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ③ モア紹介 -->
+  <section>
+    <div class="section-label">ABOUT MOA</div>
+    <div class="moa-profile">
+      <div class="moa-photo">
+        <img src="moa.jpg" alt="モア" style="display:block;">
+        
+      </div>
+      <div class="moa-details">
+        <h3>モア について</h3>
+        <div class="moa-stats">
+          <div class="moa-stat">
+            <div class="moa-stat-label">NAME</div>
+            <div class="moa-stat-value">モア</div>
+          </div>
+          <div class="moa-stat">
+            <div class="moa-stat-label">AGE</div>
+            <div class="moa-stat-value">2歳</div>
+          </div>
+          <div class="moa-stat">
+            <div class="moa-stat-label">SEX</div>
+            <div class="moa-stat-value">オス</div>
+          </div>
+          <div class="moa-stat">
+            <div class="moa-stat-label">TYPE</div>
+            <div class="moa-stat-value">ツンデレ系</div>
+          </div>
+        </div>
+        <div class="moa-comment">
+          「塩対応系イケメン猫、モア」。気まぐれで素直じゃないけど、たまに見せるかわいさが最強。そんなモアの日常をアプリとTikTokで発信中。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ おすすめグッズ -->
+  <section>
+    <div class="section-label">MOA'S GOODS</div>
+    <div class="goods-list">
+
+      <a class="goods-card" href="https://www.rakuten.co.jp/" target="_blank" rel="noopener">
+        <div class="goods-icon">🧶</div>
+        <div class="goods-info">
+          <div class="goods-name">モアのお気に入りおもちゃ</div>
+          <div class="goods-note">実際に使ってるやつ</div>
+        </div>
+        <span class="goods-btn">楽天で見る</span>
+      </a>
+
+      <a class="goods-card" href="https://www.rakuten.co.jp/" target="_blank" rel="noopener">
+        <div class="goods-icon">🍖</div>
+        <div class="goods-info">
+          <div class="goods-name">モアが食べてるフード</div>
+          <div class="goods-note">これしか食べない</div>
+        </div>
+        <span class="goods-btn">楽天で見る</span>
+      </a>
+
+      <a class="goods-card" href="https://www.rakuten.co.jp/" target="_blank" rel="noopener">
+        <div class="goods-icon">🛏️</div>
+        <div class="goods-info">
+          <div class="goods-name">モアの指定席ベッド</div>
+          <div class="goods-note">一日の8割をここで過ごす</div>
+        </div>
+        <span class="goods-btn">楽天で見る</span>
+      </a>
+
+    </div>
+    <div class="goods-note-block">※ アフィリエイトリンクを含みます</div>
+  </section>
+
+  <!-- ⑤ TikTok -->
+  <section>
+    <div class="section-label">FOLLOW US</div>
+    <div class="tiktok-block">
+      <div style="font-size:0.85rem;color:var(--dim);">モアの日常・アプリ紹介を発信中</div>
+      <a class="tiktok-btn" href="https://www.tiktok.com/" target="_blank" rel="noopener">
+        🎵 TikTokをフォローする
+      </a>
+      <div class="tiktok-desc">@モアのアカウント（準備中）</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>© 2025 モア's ROOM · All Rights Reserved</footer>
+
+</body>
+</html>

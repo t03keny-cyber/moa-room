@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫戦闘力スカウターとは | モアの部屋</title>
+<meta name="description" content="猫戦闘力スカウターの使い方・機能紹介。あなたの猫の戦闘力を測定しよう。">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--bg:#0a0a0f;--panel:#0f1020;--accent:#00ffe0;--accent2:#ff3366;--text:#e0f0ff;--dim:#4a5a7a;--border:#1a2a4a;--glow:0 0 20px #00ffe044}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;line-height:1.7}
+  a{color:inherit;text-decoration:none}
+  header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#0d0d1a;position:sticky;top:0;z-index:10}
+  .logo{font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;color:var(--accent);letter-spacing:0.1em;text-shadow:var(--glow)}
+  .logo span{color:var(--accent2)}
+  .back-btn{font-size:0.8rem;color:var(--dim);padding:6px 12px;border:1px solid var(--border);border-radius:100px;transition:all 0.2s}
+  .back-btn:hover{border-color:var(--accent);color:var(--accent)}
+  main{max-width:600px;margin:0 auto;padding:40px 20px 60px}
+  h1{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;color:var(--accent);text-shadow:var(--glow);margin-bottom:8px;line-height:1.3}
+  .lead{font-size:0.85rem;color:var(--dim);margin-bottom:40px}
+  h2{font-size:1rem;font-weight:900;color:var(--text);margin:32px 0 12px;padding-left:10px;border-left:2px solid var(--accent)}
+  p{font-size:0.85rem;color:#8899bb;margin-bottom:12px}
+  .feature-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .feature-item{display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--border);border-radius:10px}
+  .feature-icon{font-size:1.4rem;flex-shrink:0;margin-top:2px}
+  .feature-title{font-size:0.9rem;font-weight:700;margin-bottom:3px}
+  .feature-desc{font-size:0.78rem;color:var(--dim)}
+  .rank-table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:0.8rem}
+  .rank-table th{padding:8px 10px;background:var(--panel);border:1px solid var(--border);color:var(--dim);font-weight:700;text-align:left}
+  .rank-table td{padding:8px 10px;border:1px solid var(--border);color:#8899bb}
+  .rank-table tr:hover td{background:var(--panel)}
+  .cta-block{margin-top:40px;text-align:center}
+  .cta-btn{display:inline-block;padding:16px 40px;background:transparent;border:2px solid var(--accent);border-radius:8px;color:var(--accent);font-family:'Orbitron',monospace;font-size:0.9rem;font-weight:700;letter-spacing:0.15em;text-shadow:var(--glow);box-shadow:var(--glow);transition:all 0.2s}
+  .cta-btn:hover{background:#00ffe018}
+  footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);font-size:0.7rem;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">MOA<span>'</span>S ROOM</a>
+  <a class="back-btn" href="index.html">← トップへ</a>
+</header>
+<main>
+  <h1>猫戦闘力<br>スカウター</h1>
+  <div class="lead">カメラであなたの猫をスキャンして戦闘力を測定するWebアプリ</div>
+
+  <h2>スカウターとは</h2>
+  <p>「猫戦闘力スカウター」は、スマートフォンのカメラで猫を撮影すると戦闘力を数値化してくれる無料のWebアプリです。アプリのインストール不要、ブラウザだけで遊べます。</p>
+  <p>結果はD〜SSの9段階＋レア2種。毎回ランダムな数値が出るので、何度でも楽しめます。</p>
+
+  <h2>主な機能</h2>
+  <div class="feature-list">
+    <div class="feature-item">
+      <div class="feature-icon">📷</div>
+      <div>
+        <div class="feature-title">カメラスキャン</div>
+        <div class="feature-desc">スマホのカメラで猫を映してスキャンするだけ。撮影した瞬間の写真が結果カードに自動で載ります。</div>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">⚡</div>
+      <div>
+        <div class="feature-title">派手な演出</div>
+        <div class="feature-desc">スキャン中は雷エフェクト・画面揺れ・ホワイトアウトと迫力満点の演出が楽しめます。</div>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">🪪</div>
+      <div>
+        <div class="feature-title">免許証スタイルの結果カード</div>
+        <div class="feature-desc">結果は免許証風のカードで表示。猫の写真・名前・戦闘力・ランクが一枚にまとまります。</div>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">🎰</div>
+      <div>
+        <div class="feature-title">排出率システム</div>
+        <div class="feature-desc">低ランクほど出やすい設計。超レアの「100万（暴君ネコ）」と「0（悟りネコ）」も存在します。</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>ランク一覧</h2>
+  <table class="rank-table">
+    <tr><th>ランク</th><th>称号</th><th>排出率</th></tr>
+    <tr><td>D</td><td>見習いネコ</td><td>5%</td></tr>
+    <tr><td>C</td><td>一般市民ネコ</td><td>15%</td></tr>
+    <tr><td>B</td><td>中堅ファイターネコ</td><td>20%</td></tr>
+    <tr><td>B+</td><td>猛者ネコ</td><td>20%</td></tr>
+    <tr><td>A</td><td>地域の番長ネコ</td><td>15%</td></tr>
+    <tr><td>A+</td><td>伝説級ネコ</td><td>10%</td></tr>
+    <tr><td>S</td><td>超戦士ネコ</td><td>7%</td></tr>
+    <tr><td>S+</td><td>覚醒体ネコ</td><td>5%</td></tr>
+    <tr><td>SS</td><td>神クラスネコ</td><td>2%</td></tr>
+    <tr><td>✨ SPECIAL</td><td>悟りネコ</td><td>0.5%</td></tr>
+    <tr><td>🎉 LEGEND</td><td>暴君ネコ</td><td>0.5%</td></tr>
+  </table>
+
+  <div class="cta-block">
+    <a class="cta-btn" href="https://kaleidoscopic-tapioca-6a5b75.netlify.app/" target="_blank" rel="noopener">▶ 今すぐ試す</a>
+  </div>
+</main>
+<footer>© 2025 モア's ROOM</footer>
+</body>
+</html>

@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫戦闘力スカウター</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --panel: #0f1020;
+    --accent: #00ffe0;
+    --accent2: #ff3366;
+    --accent3: #ffe600;
+    --text: #e0f0ff;
+    --dim: #4a5a7a;
+    --glow: 0 0 20px #00ffe088;
+    --glow2: 0 0 20px #ff336688;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  header {
+    width: 100%;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #1a2040;
+    background: linear-gradient(180deg, #0d0d1a 0%, transparent 100%);
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-shadow: var(--glow);
+  }
+  .logo span { color: var(--accent2); }
+
+  main {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .title-block { text-align: center; }
+  .title-block h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+  }
+  .title-block p { margin-top: 6px; font-size: 0.8rem; color: var(--dim); letter-spacing: 0.1em; }
+
+  /* 名前入力 */
+  .name-wrap { width: 100%; display: flex; gap: 10px; align-items: center; }
+  .name-label { font-family: 'Orbitron', monospace; font-size: 0.65rem; color: var(--dim); letter-spacing: 0.15em; white-space: nowrap; }
+  .name-input {
+    flex: 1; padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid #1a2a4a;
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .name-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px #00ffe022; }
+  .name-input::placeholder { color: var(--dim); }
+
+  /* カメラ */
+  .camera-wrap {
+    position: relative; width: 100%; aspect-ratio: 4/3;
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid #1a2a4a; background: #000;
+  }
+  #video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .camera-overlay { position: absolute; inset: 0; pointer-events: none; }
+  .corner { position: absolute; width: 24px; height: 24px; border-color: var(--accent); border-style: solid; opacity: 0.8; }
+  .corner.tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+  .corner.tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+  .corner.bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+  .corner.br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+  .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    box-shadow: 0 0 12px var(--accent); top: 0; opacity: 0; transition: opacity 0.3s;
+  }
+  .scanning .scan-line { opacity: 1; animation: scanMove 1.2s ease-in-out infinite; }
+  @keyframes scanMove { 0%{top:5%} 50%{top:90%} 100%{top:5%} }
+  .scan-label {
+    position: absolute; bottom: 12px; left: 0; right: 0; text-align: center;
+    font-family: 'Orbitron', monospace; font-size: 0.65rem; color: var(--accent);
+    letter-spacing: 0.2em; opacity: 0; transition: opacity 0.3s;
+  }
+  .scanning .scan-label { opacity: 1; animation: blink 0.8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .target-h, .target-v { position: absolute; background: var(--accent); opacity: 0.15; }
+  .target-h { left: 0; right: 0; height: 1px; top: 50%; }
+  .target-v { top: 0; bottom: 0; width: 1px; left: 50%; }
+  .no-camera {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; color: var(--dim); font-size: 0.8rem;
+  }
+  .no-camera .icon { font-size: 2.5rem; }
+
+  /* スキャンボタン */
+  .btn-scan {
+    width: 100%; padding: 18px; background: transparent;
+    border: 2px solid var(--accent); border-radius: 8px;
+    color: var(--accent); font-family: 'Orbitron', monospace;
+    font-size: 1rem; font-weight: 700; letter-spacing: 0.2em;
+    cursor: pointer; transition: all 0.2s;
+    text-shadow: var(--glow); box-shadow: inset 0 0 20px #00ffe011, var(--glow);
+  }
+  .btn-scan:hover { background: #00ffe018; box-shadow: inset 0 0 30px #00ffe022, 0 0 30px #00ffe066; }
+  .btn-scan:active { transform: scale(0.98); }
+  .btn-scan:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  /* 結果パネル */
+  #result-panel { width: 100%; display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── 免許証カード ── */
+  .license-card {
+    width: 100%;
+    background: linear-gradient(135deg, #0d1530 0%, #0a0f1e 100%);
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 30px #00ffe033, inset 0 0 40px #00ffe008;
+    position: relative;
+  }
+  .license-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent3));
+  }
+
+  /* カードヘッダー */
+  .license-header {
+    padding: 8px 14px;
+    background: #00ffe010;
+    border-bottom: 1px solid #00ffe030;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .license-header-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-shadow: var(--glow);
+  }
+  .license-header-id {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* カードボディ：左写真 ＋ 右情報 */
+  .license-body {
+    display: flex;
+    gap: 0;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  /* 左：猫写真 */
+  .license-photo-wrap {
+    flex-shrink: 0;
+    width: 110px;
+    height: 140px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #1a3a6a;
+    background: #050810;
+    position: relative;
+  }
+  .license-photo-wrap canvas,
+  .license-photo-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .photo-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: #00000088;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    color: var(--accent);
+    text-align: center;
+    padding: 3px;
+    letter-spacing: 0.1em;
+  }
+
+  /* 右：情報エリア */
+  .license-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  /* 右上：戦闘力 */
+  .license-power-block { }
+  .license-power-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    color: var(--dim);
+    letter-spacing: 0.2em;
+    margin-bottom: 2px;
+  }
+  .license-cat-name {
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .license-power-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    line-height: 1;
+  }
+  .license-power-number.rare-max { color: var(--accent2); text-shadow: var(--glow2); animation: pulse 0.6s ease infinite alternate; }
+  .license-power-number.rare-zero { color: var(--accent3); text-shadow: 0 0 20px #ffe60088; animation: pulse 1.2s ease infinite alternate; }
+  @keyframes pulse { from{opacity:1} to{opacity:0.6} }
+
+  /* 右下：ランク＋コメント */
+  .license-rank-block { }
+  .license-rank-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: #00ffe015;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .license-rank-badge.rare { border-color: var(--accent2); color: var(--accent2); background: #ff336615; }
+  .license-rank-badge.rare-zero { border-color: var(--accent3); color: var(--accent3); background: #ffe60015; }
+
+  .license-title {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .license-comment-block {
+    padding: 8px 14px 10px;
+    border-top: 1px solid #00ffe015;
+    background: #00ffe005;
+  }
+  .license-comment {
+    font-size: 0.78rem;
+    color: #8899bb;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* カードフッター */
+  .license-footer {
+    padding: 6px 14px;
+    background: #00ffe008;
+    border-top: 1px solid #00ffe020;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .license-footer-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+  .license-barcode {
+    display: flex; gap: 1px; align-items: flex-end;
+  }
+  .license-barcode span {
+    display: inline-block;
+    width: 2px;
+    background: var(--dim);
+    opacity: 0.5;
+  }
+
+  /* シェアボタン */
+  .share-wrap { display: flex; gap: 10px; width: 100%; }
+  .btn-share {
+    flex: 1; padding: 14px; border-radius: 8px;
+    border: 1px solid #1a2a4a; background: var(--panel);
+    color: var(--text); font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em;
+  }
+  .btn-share:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-retry {
+    flex: 1; padding: 14px; border-radius: 8px;
+    border: 1px solid var(--accent); background: transparent;
+    color: var(--accent); font-family: 'Orbitron', monospace;
+    font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.1em;
+  }
+  .btn-retry:hover { background: #00ffe018; }
+
+  /* 演出 */
+  #lightning-canvas { position: fixed; inset: 0; z-index: 200; pointer-events: none; display: none; }
+  @keyframes shake {
+    0%,100%{transform:translate(0,0) rotate(0deg)}
+    10%{transform:translate(-8px,4px) rotate(-1deg)}
+    20%{transform:translate(8px,-4px) rotate(1deg)}
+    30%{transform:translate(-10px,6px) rotate(-1.5deg)}
+    40%{transform:translate(10px,-6px) rotate(1.5deg)}
+    50%{transform:translate(-6px,3px) rotate(-0.5deg)}
+    60%{transform:translate(6px,-3px) rotate(0.5deg)}
+    70%{transform:translate(-4px,2px) rotate(-0.3deg)}
+    80%{transform:translate(4px,-2px) rotate(0.3deg)}
+    90%{transform:translate(-2px,1px) rotate(0)}
+  }
+  body.shaking { animation: shake 0.6s ease; }
+  #whiteout { position: fixed; inset: 0; background: white; z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.1s; }
+  #whiteout.flash { opacity: 1; }
+  .explosion { display: none; position: fixed; inset: 0; background: radial-gradient(circle, #ff3366cc 0%, transparent 70%); z-index: 999; animation: explode 0.8s ease forwards; pointer-events: none; }
+  #crack-canvas { position: fixed; inset: 0; z-index: 998; pointer-events: none; display: none; }
+  @keyframes explode { 0%{opacity:0;transform:scale(0.5)} 30%{opacity:1;transform:scale(1.2)} 100%{opacity:0;transform:scale(2)} }
+  .monk-glow { display: none; position: fixed; inset: 0; background: radial-gradient(circle, #ffe600aa 0%, transparent 70%); z-index: 999; animation: monkGlow 1.5s ease forwards; pointer-events: none; }
+  @keyframes monkGlow { 0%{opacity:0} 30%{opacity:1} 100%{opacity:0} }
+
+  /* 広告モーダル */
+  .ad-modal { display: none; position: fixed; inset: 0; background: #000000dd; z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .ad-modal.show { display: flex; }
+  .ad-box { background: var(--panel); border: 2px solid var(--accent2); border-radius: 20px; width: 100%; max-width: 420px; overflow: hidden; animation: slideUp 0.4s ease; box-shadow: 0 0 40px #ff336644; }
+  @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .ad-header { padding: 14px 20px; background: #0d0d1a; border-bottom: 1px solid #2a1a2a; display: flex; align-items: center; justify-content: space-between; }
+  .ad-tag { font-size: 0.7rem; color: var(--accent2); letter-spacing: 0.15em; font-weight: 700; }
+  .ad-close { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #3a3a5a; background: transparent; color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .ad-close:hover { border-color: var(--accent); color: var(--accent); }
+  .ad-body { padding: 32px 24px; text-align: center; }
+  .ad-emoji { font-size: 3.5rem; margin-bottom: 14px; }
+  .ad-title { font-size: 1.2rem; font-weight: 900; margin-bottom: 10px; }
+  .ad-text { font-size: 0.9rem; color: #8899bb; line-height: 1.7; margin-bottom: 20px; }
+  .ad-cta { display: block; padding: 16px; background: var(--accent2); color: white; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 1rem; transition: opacity 0.2s; margin-bottom: 16px; }
+  .ad-cta:hover { opacity: 0.85; }
+  .ad-skip { font-size: 0.8rem; color: var(--dim); cursor: pointer; text-decoration: underline; display: inline-block; }
+  .ad-skip:hover { color: var(--text); }
+
+  footer { width: 100%; padding: 20px; text-align: center; border-top: 1px solid #1a2040; font-size: 0.7rem; color: var(--dim); letter-spacing: 0.1em; }
+
+  @media (max-width: 360px) {
+    .license-power-number { font-size: 1.5rem; }
+    .license-photo-wrap { width: 90px; height: 115px; }
+    .title-block h1 { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CAT<span>SCOUTER</span> <span style="color:var(--dim);font-size:0.7em">by モア</span></div>
+</header>
+
+<main>
+  <div class="title-block">
+    <h1>猫戦闘力<br>スカウター</h1>
+    <p>あなたの猫の戦闘力を測定します</p>
+  </div>
+
+  <div class="name-wrap">
+    <span class="name-label">CAT NAME</span>
+    <input class="name-input" id="catName" type="text" placeholder="猫の名前（例：モア）" maxlength="20">
+  </div>
+
+  <div class="camera-wrap" id="cameraWrap">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="camera-overlay">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="target-h"></div><div class="target-v"></div>
+      <div class="scan-line"></div>
+      <div class="scan-label">SCANNING...</div>
+    </div>
+    <div class="no-camera" id="noCameraMsg" style="display:none;">
+      <div class="icon">📷</div>
+      <div>カメラを起動しています...</div>
+    </div>
+  </div>
+
+  <button class="btn-scan" id="btnScan" onclick="startScan()">▶ スキャン開始</button>
+
+  <!-- レア演出テスト -->
+  <div style="width:100%;display:flex;gap:10px;">
+    <button onclick="testRareMax()" style="flex:1;padding:12px;background:transparent;border:2px solid #ff3366;border-radius:8px;color:#ff3366;font-weight:700;cursor:pointer;font-size:0.85rem;">🎉 爆発テスト</button>
+    <button onclick="testRareZero()" style="flex:1;padding:12px;background:transparent;border:2px solid #ffe600;border-radius:8px;color:#ffe600;font-weight:700;cursor:pointer;font-size:0.85rem;">✨ 僧侶テスト</button>
+  </div>
+
+  <!-- 結果パネル -->
+  <div id="result-panel">
+
+    <!-- 免許証カード -->
+    <div class="license-card">
+      <div class="license-header">
+        <span class="license-header-title">CAT BATTLE LICENSE</span>
+        <span class="license-header-id" id="licenseId">ID: 000000</span>
+      </div>
+      <div class="license-body">
+        <!-- 左：写真 -->
+        <div class="license-photo-wrap">
+          <canvas id="photoCanvas"></canvas>
+          <div class="photo-label">SCAN PHOTO</div>
+        </div>
+        <!-- 右：情報 -->
+        <div class="license-info">
+          <!-- 右上：名前＋戦闘力 -->
+          <div class="license-power-block">
+            <div class="license-power-label">BATTLE POWER</div>
+            <div class="license-cat-name" id="licCatName">-</div>
+            <div class="license-power-number" id="licPowerNumber">0</div>
+          </div>
+          <!-- 右下：ランク＋称号 -->
+          <div class="license-rank-block">
+            <div class="license-rank-badge" id="licRankBadge">RANK</div>
+            <div class="license-title" id="licTitle">称号</div>
+          </div>
+        </div>
+      </div>
+      <!-- コメント：写真下・横幅フル -->
+      <div class="license-comment-block">
+        <div class="license-comment" id="licComment">コメント</div>
+      </div>
+      <div class="license-footer">
+        <span class="license-footer-text">CATSCOUTER OFFICIAL CERT.</span>
+        <div class="license-barcode" id="barcode"></div>
+      </div>
+    </div>
+
+    <div class="share-wrap">
+      <button class="btn-share" onclick="shareResult()">🐱 結果をシェア</button>
+      <button class="btn-retry" onclick="retry()">RETRY</button>
+    </div>
+  </div>
+</main>
+
+<footer>© 2025 モア &amp; CATSCOUTER</footer>
+
+<canvas id="lightning-canvas"></canvas>
+<div id="whiteout"></div>
+<canvas id="crack-canvas"></canvas>
+<div class="explosion" id="explosion"></div>
+<div class="monk-glow" id="monkGlow"></div>
+
+<div class="ad-modal" id="adModal">
+  <div class="ad-box">
+    <div class="ad-header">
+      <span class="ad-tag">🐾 PR · SPONSORED</span>
+      <button class="ad-close" id="adCloseBtn" onclick="closeAd()">×</button>
+    </div>
+    <div class="ad-body">
+      <div class="ad-emoji">😻</div>
+      <div class="ad-title">モアも愛用中のおすすめグッズ</div>
+      <div class="ad-text">塩対応系イケメン猫・モアが実際に使ってるアイテムを楽天でチェック！猫グッズはここで揃う。</div>
+      <a class="ad-cta" href="https://www.rakuten.co.jp/" target="_blank" rel="noopener">🛒 楽天でチェックする →</a>
+      <div class="ad-timer" id="adTimer" style="margin-top:12px;font-size:0.75rem;color:var(--dim);text-align:center;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RANKS = [
+  { min: 1,      max: 100,    rank: 'D',  title: '見習いネコ',          comment: 'まだ強くないけど…目がかわいいから許す。' },
+  { min: 101,    max: 1000,   rank: 'C',  title: '一般市民ネコ',        comment: '平和主義。おやつがあれば戦えるかも。' },
+  { min: 1001,   max: 5000,   rank: 'B',  title: '中堅ファイターネコ',  comment: 'やればできる子。でも昼寝優先。' },
+  { min: 5001,   max: 10000,  rank: 'B+', title: '猛者ネコ',            comment: '本気出したらもっと強いらしい。らしい。' },
+  { min: 10001,  max: 30000,  rank: 'A',  title: '地域の番長ネコ',      comment: '近所の犬が目を合わせてくれなくなった。' },
+  { min: 30001,  max: 100000, rank: 'A+', title: '伝説級ネコ',          comment: 'スカウターが「え、マジで？」と言っている。' },
+  { min: 100001, max: 300000, rank: 'S',  title: '超戦士ネコ',          comment: '人間には理解できない領域に突入した。' },
+  { min: 300001, max: 700000, rank: 'S+', title: '覚醒体ネコ',          comment: '第二形態らしい。本人は気づいていない。' },
+  { min: 700001, max: 999999, rank: 'SS', title: '神クラスネコ',        comment: 'もはや宇宙。でも夕飯には帰ってくる。' },
+];
+const RARE_MAX  = { rank: 'LEGEND',  title: '暴君ネコ', comment: 'スカウターが耐えられなかった。全員逃げて。', cls: 'rare',      numCls: 'rare-max' };
+const RARE_ZERO = { rank: 'SPECIAL', title: '悟りネコ', comment: '争いを好まない。でも一番強い気がする。',   cls: 'rare-zero', numCls: 'rare-zero' };
+
+const RATE_TABLE = [
+  { rate: 0.005, power: () => 0 },
+  { rate: 0.005, power: () => 1000000 },
+  { rate: 0.05,  power: () => Math.floor(Math.random() * 100) + 1 },
+  { rate: 0.15,  power: () => Math.floor(Math.random() * 900) + 101 },
+  { rate: 0.20,  power: () => Math.floor(Math.random() * 4000) + 1001 },
+  { rate: 0.20,  power: () => Math.floor(Math.random() * 5000) + 5001 },
+  { rate: 0.15,  power: () => Math.floor(Math.random() * 20000) + 10001 },
+  { rate: 0.10,  power: () => Math.floor(Math.random() * 70000) + 30001 },
+  { rate: 0.07,  power: () => Math.floor(Math.random() * 200000) + 100001 },
+  { rate: 0.05,  power: () => Math.floor(Math.random() * 400000) + 300001 },
+  { rate: 0.02,  power: () => Math.floor(Math.random() * 299999) + 700001 },
+];
+
+let scanCount = 0;
+let adTimerInterval = null;
+let currentResult = null;
+
+// カメラ
+async function initCamera() {
+  const video = document.getElementById('video');
+  const noMsg = document.getElementById('noCameraMsg');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    video.srcObject = stream;
+    noMsg.style.display = 'none';
+  } catch (e) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      video.srcObject = stream;
+      noMsg.style.display = 'none';
+    } catch (e2) {
+      noMsg.style.display = 'flex';
+      noMsg.querySelector('div:last-child').textContent = 'カメラの許可が必要です';
+    }
+  }
+}
+
+// 写真キャプチャ
+// カメラビュー用canvas（固定表示用）
+let frozenCanvas = null;
+
+function capturePhoto() {
+  const video = document.getElementById('video');
+  const cameraWrap = document.getElementById('cameraWrap');
+
+  const drawFallback = (canvas) => {
+    canvas.width = 220; canvas.height = 280;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#050810'; ctx.fillRect(0, 0, 220, 280);
+    ctx.font = '48px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🐱', 110, 160);
+  };
+
+  // カメラビューをフリーズ：videoの上にcanvasを重ねてフレームをコピー
+  if (!frozenCanvas) {
+    frozenCanvas = document.createElement('canvas');
+    frozenCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:5;';
+    cameraWrap.appendChild(frozenCanvas);
+  }
+
+  const fw = cameraWrap.offsetWidth, fh = cameraWrap.offsetHeight;
+  frozenCanvas.width = fw * 2; frozenCanvas.height = fh * 2;
+  frozenCanvas.style.width = fw + 'px'; frozenCanvas.style.height = fh + 'px';
+
+  if (video.srcObject && video.readyState >= 2 && video.videoWidth > 0) {
+    const ctx = frozenCanvas.getContext('2d');
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const cw = frozenCanvas.width, ch = frozenCanvas.height;
+    const scale = Math.max(cw / vw, ch / vh);
+    const sw = cw / scale, sh = ch / scale;
+    const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+    // ノイズライン
+    ctx.fillStyle = 'rgba(0,255,224,0.05)';
+    for (let y = 0; y < ch; y += 4) { ctx.fillRect(0, y, cw, 2); }
+  } else {
+    const ctx = frozenCanvas.getContext('2d');
+    ctx.fillStyle = '#050810'; ctx.fillRect(0, 0, frozenCanvas.width, frozenCanvas.height);
+    ctx.font = '96px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🐱', frozenCanvas.width/2, frozenCanvas.height/2 + 30);
+  }
+
+  // videoを止める（ストリームは維持してカメラアイコンを消す）
+  video.style.opacity = '0';
+
+  // 免許証写真用canvasにもコピー
+  const photoCanvas = document.getElementById('photoCanvas');
+  const photoWrap = photoCanvas.parentElement;
+  photoCanvas.width = photoWrap.offsetWidth * 2;
+  photoCanvas.height = photoWrap.offsetHeight * 2;
+  const pctx = photoCanvas.getContext('2d');
+  pctx.drawImage(frozenCanvas, 0, 0, frozenCanvas.width, frozenCanvas.height, 0, 0, photoCanvas.width, photoCanvas.height);
+  pctx.fillStyle = 'rgba(0,255,224,0.06)';
+  for (let y = 0; y < photoCanvas.height; y += 4) { pctx.fillRect(0, y, photoCanvas.width, 2); }
+}
+
+function unfreezeCamera() {
+  const video = document.getElementById('video');
+  video.style.opacity = '1';
+  if (frozenCanvas) {
+    frozenCanvas.remove();
+    frozenCanvas = null;
+  }
+}
+
+// バーコード生成
+function generateBarcode() {
+  const bc = document.getElementById('barcode');
+  bc.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const bar = document.createElement('span');
+    bar.style.height = (8 + Math.random() * 12) + 'px';
+    bc.appendChild(bar);
+  }
+}
+
+// スキャン開始
+function startScan() {
+  const btn = document.getElementById('btnScan');
+  const wrap = document.getElementById('cameraWrap');
+  const panel = document.getElementById('result-panel');
+
+  btn.disabled = true;
+  btn.textContent = 'SCANNING...';
+  wrap.querySelector('.camera-overlay').classList.add('scanning');
+  panel.style.display = 'none';
+
+  if (scanCount > 0) {
+    showAd(() => runScanSequence(btn, wrap));
+  } else {
+    setTimeout(() => runScanSequence(btn, wrap), 2200);
+  }
+  scanCount++;
+}
+
+function runScanSequence(btn, wrap) {
+  wrap.querySelector('.camera-overlay').classList.remove('scanning');
+
+  // 戦闘力決定
+  const r = Math.random();
+  let cumulative = 0, power = 1;
+  for (const entry of RATE_TABLE) {
+    cumulative += entry.rate;
+    if (r < cumulative) { power = entry.power(); break; }
+  }
+
+  // 演出シーケンス
+  startLightning();
+  setTimeout(() => shakeScreen(), 100);
+  // ホワイトアウト直前（映像が最も安定）に写真キャプチャ
+  setTimeout(() => capturePhoto(), 900);
+  setTimeout(() => shakeScreen(), 400);
+  setTimeout(() => {
+    stopLightning();
+    whiteFlash(() => {
+      showResult(power);
+      btn.disabled = false;
+      btn.textContent = '▶ スキャン開始';
+    });
+  }, 1200);
+}
+
+// 雷
+let lightningRAF = null;
+function startLightning() {
+  const canvas = document.getElementById('lightning-canvas');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  function drawBolt(x1, y1, x2, y2, roughness, depth) {
+    if (depth === 0) return;
+    const mx = (x1+x2)/2 + (Math.random()-0.5)*roughness;
+    const my = (y1+y2)/2 + (Math.random()-0.5)*roughness;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(mx,my); ctx.lineTo(x2,y2);
+    ctx.strokeStyle = `rgba(0,255,224,${0.4+Math.random()*0.6})`;
+    ctx.lineWidth = depth * 0.8;
+    ctx.shadowColor = '#00ffe0'; ctx.shadowBlur = 15; ctx.stroke();
+    drawBolt(x1,y1,mx,my,roughness/2,depth-1);
+    drawBolt(mx,my,x2,y2,roughness/2,depth-1);
+  }
+  function frame() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for (let i=0; i<4; i++) {
+      const x = Math.random()*canvas.width;
+      drawBolt(x,0,x+(Math.random()-0.5)*200,canvas.height,120,5);
+    }
+    lightningRAF = requestAnimationFrame(frame);
+  }
+  frame();
+}
+function stopLightning() {
+  cancelAnimationFrame(lightningRAF);
+  const canvas = document.getElementById('lightning-canvas');
+  canvas.style.display = 'none';
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+}
+
+// 揺れ
+function shakeScreen() {
+  document.body.classList.remove('shaking');
+  void document.body.offsetWidth;
+  document.body.classList.add('shaking');
+  setTimeout(() => document.body.classList.remove('shaking'), 600);
+}
+
+// ホワイトアウト
+function whiteFlash(callback) {
+  const el = document.getElementById('whiteout');
+  el.classList.add('flash');
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.4s';
+    el.classList.remove('flash');
+    setTimeout(() => { el.style.transition = 'opacity 0.1s'; if(callback) callback(); }, 400);
+  }, 150);
+}
+
+// 結果表示
+function showResult(power) {
+  const catName = document.getElementById('catName').value.trim() || 'あなたの猫';
+
+  let data;
+  if (power === 1000000) { data = RARE_MAX; setTimeout(triggerExplosion, 300); }
+  else if (power === 0)  { data = RARE_ZERO; setTimeout(triggerMonkGlow, 300); }
+  else                   { data = RANKS.find(r => power >= r.min && power <= r.max) || RANKS[0]; }
+
+  currentResult = { power, catName, ...data };
+
+  // ID生成
+  document.getElementById('licenseId').textContent = 'ID: ' + String(Math.floor(Math.random()*999999)).padStart(6,'0');
+
+  // 情報セット
+  document.getElementById('licCatName').textContent = catName;
+  const numEl = document.getElementById('licPowerNumber');
+  numEl.className = 'license-power-number' + (data.numCls ? ' '+data.numCls : '');
+  animateNumber(numEl, power);
+
+  const badgeEl = document.getElementById('licRankBadge');
+  badgeEl.className = 'license-rank-badge' + (data.cls ? ' '+data.cls : '');
+  badgeEl.textContent = data.rank;
+  document.getElementById('licTitle').textContent = data.title;
+  document.getElementById('licComment').textContent = data.comment;
+
+  generateBarcode();
+
+  const panel = document.getElementById('result-panel');
+  panel.style.display = 'flex';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function animateNumber(el, target) {
+  const duration = 1200, start = Date.now();
+  const tick = () => {
+    const progress = Math.min((Date.now()-start)/duration, 1);
+    const eased = 1 - Math.pow(1-progress, 3);
+    el.textContent = Math.floor(eased*target).toLocaleString();
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = target.toLocaleString();
+  };
+  requestAnimationFrame(tick);
+}
+
+function triggerExplosion() {
+  drawCracks();
+  setTimeout(() => {
+    const el = document.getElementById('explosion');
+    el.style.display = 'block';
+    setTimeout(() => {
+      el.style.display = 'none';
+      document.getElementById('crack-canvas').style.display = 'none';
+    }, 800);
+  }, 200);
+}
+
+function drawCracks() {
+  const canvas = document.getElementById('crack-canvas');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const crackCount = 12;
+
+  function drawCrack(x, y, angle, length, depth) {
+    if (depth <= 0 || length < 10) return;
+    const ex = x + Math.cos(angle) * length;
+    const ey = y + Math.sin(angle) * length;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    // ジグザグ
+    const steps = Math.floor(length / 20);
+    let px = x, py = y;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const nx = x + (ex - x) * t + (Math.random() - 0.5) * 20;
+      const ny = y + (ey - y) * t + (Math.random() - 0.5) * 20;
+      ctx.lineTo(nx, ny);
+      px = nx; py = ny;
+    }
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = `rgba(255, ${50 + Math.random()*80}, ${50 + Math.random()*80}, ${0.6 + Math.random()*0.4})`;
+    ctx.lineWidth = depth * 1.5;
+    ctx.shadowColor = '#ff3366';
+    ctx.shadowBlur = 8;
+    ctx.stroke();
+
+    // 枝分かれ
+    if (Math.random() > 0.4) {
+      drawCrack(ex, ey, angle + (Math.random() - 0.5) * 1.2, length * 0.6, depth - 1);
+    }
+    drawCrack(ex, ey, angle + (Math.random() - 0.5) * 0.6, length * 0.7, depth - 1);
+  }
+
+  for (let i = 0; i < crackCount; i++) {
+    const angle = (i / crackCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+    const length = 80 + Math.random() * 120;
+    drawCrack(cx, cy, angle, length, 4);
+  }
+
+  // 中心の衝撃円
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 60);
+  grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+  grad.addColorStop(0.3, 'rgba(255,50,100,0.6)');
+  grad.addColorStop(1, 'rgba(255,50,100,0)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, 60, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+}
+function triggerMonkGlow() {
+  const el = document.getElementById('monkGlow');
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 1500);
+}
+
+// 広告
+let adCallback = null;
+let adTimerID = null;
+function showAd(callback) {
+  adCallback = callback;
+  const modal = document.getElementById('adModal');
+  const closeBtn = document.getElementById('adCloseBtn');
+  const timerEl = document.getElementById('adTimer');
+  closeBtn.disabled = true;
+  closeBtn.style.opacity = '0.3';
+  closeBtn.style.cursor = 'not-allowed';
+  modal.classList.add('show');
+  let sec = 5;
+  timerEl.textContent = sec + '秒後に閉じられます';
+  adTimerID = setInterval(() => {
+    sec--;
+    if (sec <= 0) {
+      clearInterval(adTimerID);
+      closeBtn.disabled = false;
+      closeBtn.style.opacity = '1';
+      closeBtn.style.cursor = 'pointer';
+      timerEl.textContent = '× を押して閉じる';
+    } else {
+      timerEl.textContent = sec + '秒後に閉じられます';
+    }
+  }, 1000);
+}
+function closeAd() {
+  if (document.getElementById('adCloseBtn').disabled) return;
+  clearInterval(adTimerID);
+  document.getElementById('adModal').classList.remove('show');
+  if (adCallback) { adCallback(); adCallback = null; }
+}
+
+// シェア
+function shareResult() {
+  if (!currentResult) return;
+  const text = `🐱 ${currentResult.catName}　戦闘力：${currentResult.power.toLocaleString()}\nランク：【${currentResult.rank}】${currentResult.title}\n「${currentResult.comment}」\n\n#猫戦闘力スカウター #猫`;
+  if (navigator.share) {
+    navigator.share({ title: '猫戦闘力スカウター', text });
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('クリップボードにコピーしました！'));
+  }
+}
+
+function retry() {
+  document.getElementById('result-panel').style.display = 'none';
+  unfreezeCamera();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// レアテスト用
+function testRareMax() {
+  startLightning();
+  setTimeout(() => shakeScreen(), 100);
+  setTimeout(() => shakeScreen(), 400);
+  setTimeout(() => {
+    stopLightning();
+    whiteFlash(() => {
+      showResult(1000000);
+    });
+  }, 1200);
+}
+function testRareZero() {
+  startLightning();
+  setTimeout(() => shakeScreen(), 100);
+  setTimeout(() => shakeScreen(), 400);
+  setTimeout(() => {
+    stopLightning();
+    whiteFlash(() => {
+      showResult(0);
+    });
+  }, 1200);
+}
+
+initCamera();
+</script>
+</body>
+</html>
